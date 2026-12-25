@@ -1,0 +1,9 @@
+// Keeps every file of the app on the phone, so it opens without internet.
+const CACHE = 'achorda-b1827c6865da', FILES = ["./","assets/alphaTab.core-DpvnpRaH.js","assets/alphaTab.worker-Dqw-RGgp.js","assets/alphaTab.worklet-Z9A6ug6t.js","assets/commissioner-cyrillic-ext-wght-normal-BnWI7fIG.woff2","assets/commissioner-cyrillic-wght-normal-bgdX5wL6.woff2","assets/commissioner-greek-wght-normal-M9Lxztrh.woff2","assets/commissioner-latin-ext-wght-normal-rva7dkhN.woff2","assets/commissioner-latin-wght-normal-BAwLJtOy.woff2","assets/commissioner-vietnamese-wght-normal-DEkWUU3X.woff2","assets/index-CMQU-HJx.js","assets/index-Cryytjp5.css","assets/jetbrains-mono-cyrillic-wght-normal-D73BlboJ.woff2","assets/jetbrains-mono-greek-wght-normal-Bw9x6K1M.woff2","assets/jetbrains-mono-latin-ext-wght-normal-DBQx-q_a.woff2","assets/jetbrains-mono-latin-wght-normal-B9CIFXIH.woff2","assets/jetbrains-mono-vietnamese-wght-normal-Bt-aOZkq.woff2","assets/tabs-D4DbD8GV.js","assets/web--dLSl2kD.js","assets/web-72Bzlq05.js","assets/web-BzFvvD0n.js","font/Bravura.woff2","icons/apple-180.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","index.html","manifest.webmanifest","soundfont/sonivox.sf3"];
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('achorda-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  e.respondWith(caches.open(CACHE).then(async (c) => (await c.match(e.request.mode === 'navigate' ? './' : e.request, { ignoreSearch: true, ignoreVary: true })) ?? fetch(e.request)));
+});
